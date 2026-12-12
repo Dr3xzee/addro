@@ -4,17 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Us | ADDRO — The Story Behind Africa's Leading Tech Agency</title>
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <meta name="description" content="Discover why Addro exists, the problem we saw in the African tech market, and how we're building digital excellence across the continent.">
 
     <!-- Standard Favicon -->
-    <link rel="icon" type="image/jpeg" href="/logo.jpg">
-    <link rel="shortcut icon" href="/logo.jpg">
-    <link rel="apple-touch-icon" sizes="180x180" href="/logo.jpg">
 
     <!-- Open Graph -->
     <meta property="og:title" content="About Us | ADDRO">
     <meta property="og:description" content="The story behind Africa's leading tech agency. Built on trust. Driven by excellence.">
-    <meta property="og:image" content="https://addro.com.ng/logo.jpg">
+    <meta property="og:image" content="https://addrotech.com.ng/logo.jpg">
     <meta property="og:type" content="website">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -151,6 +150,8 @@
         }
     </style>
 <base target="_blank">
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-white text-black overflow-x-hidden">
 
@@ -689,6 +690,7 @@
             const success = document.getElementById('successCard');
 
             content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => content.classList.remove('hidden'), 300);
             content.classList.remove('scale-100', 'opacity-100');
             success.classList.add('scale-95', 'opacity-0', 'hidden');
             success.classList.remove('scale-100', 'opacity-100');
@@ -699,18 +701,40 @@
             }, 300);
         }
 
-        function handleSubmit(e) {
+        const firebaseConfig = {
+  apiKey: "AIzaSyAkn3DV70xH3iWLFCmdkBgByED8lzq_2NA",
+  authDomain: "addro-7b1b4.firebaseapp.com",
+  projectId: "addro-7b1b4",
+  storageBucket: "addro-7b1b4.firebasestorage.app",
+  messagingSenderId: "578631006560",
+  appId: "1:578631006560:web:484e4c9643b4494be5c605",
+  measurementId: "G-YZJW7T79KD"
+};
+        if (window.firebase) firebase.initializeApp(firebaseConfig);
+        async function handleSubmit(e) {
             e.preventDefault();
-            const formData = new FormData(e.target);
-            console.log('Form Data:', Object.fromEntries(formData));
-
-            document.getElementById('modalContent').classList.add('hidden');
-            const success = document.getElementById('successCard');
-            success.classList.remove('hidden');
-            setTimeout(() => {
-                success.classList.remove('scale-95', 'opacity-0');
-                success.classList.add('scale-100', 'opacity-100');
-            }, 10);
+            const form = e.target;
+            const btn = form.querySelector('[type="submit"]');
+            const data = Object.fromEntries(new FormData(form));
+            delete data.logo; // Firestore can't store File objects
+            data.timestamp = new Date().toISOString();
+            data.status = 'new';
+            btn.disabled = true;
+            try {
+                await firebase.firestore().collection('projects').add(data);
+                document.getElementById('modalContent').classList.add('hidden');
+                const success = document.getElementById('successCard');
+                success.classList.remove('hidden');
+                setTimeout(() => {
+                    success.classList.remove('scale-95', 'opacity-0');
+                    success.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } catch (err) {
+                console.error(err);
+                alert('Something went wrong. Please try again.');
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         // GSAP Scroll Animations

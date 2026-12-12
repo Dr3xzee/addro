@@ -1,19 +1,20 @@
-
-.<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ADDRO | The future of africa's tech</title>
+<meta name="description" content="Addro Tech is a digital agency offering web development, mobile apps, branding, SEO and video editing.">
+<link rel="canonical" href="https://addrotech.com.ng/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Addro Tech","url":"https://addrotech.com.ng/","logo":"https://addrotech.com.ng/logo-square.png"}</script>
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
 <!-- Standard Favicon & Google Search Icon -->
-<link rel="icon" type="image/jpeg" href="./logo.jpg">
-<link rel="shortcut icon" href="./logo.jpg">
 
 
 <!-- Apple Touch Icon (iPhones) -->
-<link rel="apple-touch-icon" sizes="180x180" href="./logo.jpg">
 
 <!-- Open Graph / Social Media Preview (WhatsApp, Twitter/X, LinkedIn) -->
 <meta property="og:title" content="ADDRO | The future of africa's tech">
@@ -169,6 +170,8 @@
         }
         .float-anim { animation: float 4s ease-in-out infinite; }
     </style>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-white text-black overflow-x-hidden">
 
@@ -704,6 +707,7 @@ fill="#000000" viewBox="0 0 24 24" >
             const success = document.getElementById('successCard');
             
             content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => content.classList.remove('hidden'), 300);
             content.classList.remove('scale-100', 'opacity-100');
             success.classList.add('scale-95', 'opacity-0', 'hidden');
             success.classList.remove('scale-100', 'opacity-100');
@@ -714,23 +718,31 @@ fill="#000000" viewBox="0 0 24 24" >
             }, 300);
         }
 
-        function handleSubmit(e) {
+        if (window.firebase) firebase.initializeApp(firebaseConfig);
+        async function handleSubmit(e) {
             e.preventDefault();
-            const formData = new FormData(e.target);
-            
-            // Firebase submission would go here
-            // db.collection('projects').add({...})
-            
-            console.log('Form Data:', Object.fromEntries(formData));
-            
-            // Show success
-            document.getElementById('modalContent').classList.add('hidden');
-            const success = document.getElementById('successCard');
-            success.classList.remove('hidden');
-            setTimeout(() => {
-                success.classList.remove('scale-95', 'opacity-0');
-                success.classList.add('scale-100', 'opacity-100');
-            }, 10);
+            const form = e.target;
+            const btn = form.querySelector('[type="submit"]');
+            const data = Object.fromEntries(new FormData(form));
+            delete data.logo; // Firestore can't store File objects
+            data.timestamp = new Date().toISOString();
+            data.status = 'new';
+            btn.disabled = true;
+            try {
+                await firebase.firestore().collection('projects').add(data);
+                document.getElementById('modalContent').classList.add('hidden');
+                const success = document.getElementById('successCard');
+                success.classList.remove('hidden');
+                setTimeout(() => {
+                    success.classList.remove('scale-95', 'opacity-0');
+                    success.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } catch (err) {
+                console.error(err);
+                alert('Something went wrong. Please try again.');
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         // GSAP Scroll Animations

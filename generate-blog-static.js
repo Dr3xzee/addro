@@ -74,7 +74,7 @@ function renderPostHTML(post) {
   const title = `${post.title} | Addro Blog`;
   const description = post.excerpt || stripHtml(post.content).slice(0, 155);
   const url = `${SITE_URL}/blog/${post.slug}/`;
-  const image = post.coverImage || `${SITE_URL}/logo.jpg`;
+  const image = post.coverImage || `${SITE_URL}/logo-square.png`;
   const author = post.author || "Addro Team";
 
   const schema = {
@@ -87,7 +87,7 @@ function renderPostHTML(post) {
     publisher: {
       "@type": "Organization",
       name: "Addro",
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.jpg` },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-square.png` },
     },
     datePublished: toISO(post.publishedAt),
     dateModified: toISO(post.updatedAt || post.publishedAt),
@@ -102,7 +102,7 @@ function renderPostHTML(post) {
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${url}">
-<link rel="icon" type="image/jpeg" href="${SITE_URL}/logo.jpg">
+<link rel="icon" type="image/png" href="${SITE_URL}/favicon.png">
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="${escapeHtml(title)}">
@@ -159,7 +159,7 @@ function renderPostHTML(post) {
 
     <div class="mt-16 pt-10 border-t border-black/10 text-center">
       <p class="text-black/50 mb-4">Need something built like this?</p>
-      <a href="${SITE_URL}/works/websitework.html" class="inline-flex items-center gap-2 bg-black text-white px-8 py-4 rounded-full font-bold hover:scale-105 transition-transform">
+      <a href="${SITE_URL}/index.html#contact" class="inline-flex items-center gap-2 bg-black text-white px-8 py-4 rounded-full font-bold hover:scale-105 transition-transform">
         Need a digital boost? &rarr;
       </a>
     </div>
@@ -190,7 +190,7 @@ async function main() {
   }
 
   // ---- sitemap.xml ----
-  const staticPages = ["", "about.html", "blog.html", "works/websitework.html", "academy/academy.html"];
+  const staticPages = ["", "about.html", "blog.html", "services.html"];
   const urls = [
     ...staticPages.map((p) => `${SITE_URL}/${p}`),
     ...posts.filter((p) => p.slug).map((p) => `${SITE_URL}/blog/${p.slug}/`),

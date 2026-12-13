@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30% off websites and apps | ADDRO</title>
+<meta name="description" content="Get 30% off website and app projects from Addro Tech, 14 December 2026 to 1 January 2027. Book your slot.">
+<link rel="canonical" href="https://addrotech.com.ng/discounts/december.html">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+<style>body{font-family:Inter,sans-serif} dialog::backdrop{background:rgba(0,0,0,.6)}</style>
+</head>
+<body class="bg-white text-black">
+<header class="px-6 py-5 text-center"><a href="../index.html" class="text-2xl font-black tracking-tighter">ADDRO</a></header>
+
+<main>
+  <section class="bg-black text-white text-center px-6 pt-16 pb-20 rounded-t-[3rem] md:rounded-t-[12rem]">
+    <h1 class="font-black tracking-tighter leading-none"><span class="block text-[9rem] md:text-[16rem]">30%</span><span class="block text-3xl md:text-5xl">off your website or app</span></h1>
+    <p class="mt-6 text-lg text-white/70">14 December 2026 to 1 January 2027</p>
+    <button id="applyBtn" class="mt-10 w-full max-w-md bg-white text-black text-2xl font-black py-6 rounded-full hover:scale-105 transition-transform disabled:opacity-50">Apply now</button>
+  </section>
+
+  <section class="max-w-2xl mx-auto px-6 py-16 space-y-8">
+    <div><h2 class="text-2xl font-black">What’s discounted</h2><p class="mt-2 text-black/70">Every website and app deal booked during the offer gets 30% off.</p></div>
+    <div><h2 class="text-2xl font-black">How to book</h2><p class="mt-2 text-black/70">Apply with a short description of your project. We’ll message you on WhatsApp to discuss the scope and price.</p></div>
+  </section>
+</main>
+
+<dialog id="applyDialog" class="w-[92%] max-w-lg rounded-3xl p-6 md:p-8">
+  <div class="flex justify-between items-center"><h2 class="text-2xl font-black">Book your slot</h2><button type="button" id="closeBtn" aria-label="Close" class="text-3xl leading-none">×</button></div>
+  <form id="applyForm" class="mt-5 space-y-4 text-sm font-semibold">
+    <label class="block">Name<input name="name" required maxlength="100" autocomplete="name" class="w-full mt-1 px-4 py-3 rounded-xl border-2 border-black/20 bg-white focus:border-black focus:outline-none"></label>
+    <label class="block">Email<input name="email" type="email" required maxlength="150" autocomplete="email" class="w-full mt-1 px-4 py-3 rounded-xl border-2 border-black/20 bg-white focus:border-black focus:outline-none"></label>
+    <label class="block">WhatsApp number<input name="whatsapp" type="tel" required maxlength="20" pattern="\+?[0-9 ]{10,18}" placeholder="+234 801 234 5678" class="w-full mt-1 px-4 py-3 rounded-xl border-2 border-black/20 bg-white focus:border-black focus:outline-none"><span class="font-normal text-black/60">WhatsApp numbers only. We’ll contact you there.</span></label>
+    <label class="block">What do you need?<select name="type" required class="w-full mt-1 px-4 py-3 rounded-xl border-2 border-black/20 bg-white focus:border-black focus:outline-none"><option value="">Choose one</option><option value="website">Website</option><option value="app">App</option></select></label>
+    <label class="block">Brief project scope<textarea name="scope" required maxlength="2000" rows="3" class="w-full mt-1 px-4 py-3 rounded-xl border-2 border-black/20 bg-white focus:border-black focus:outline-none"></textarea></label>
+    <p id="formError" role="alert" class="hidden text-red-600"></p>
+    <button id="submitBtn" class="w-full bg-black text-white py-4 rounded-xl font-black disabled:opacity-50">Send application</button>
+  </form>
+  <p id="done" class="hidden mt-5 text-lg">Application sent. We’ll message you on WhatsApp.</p>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAkn3DV70xH3iWLFCmdkBgByED8lzq_2NA",
+  authDomain: "addro-7b1b4.firebaseapp.com",
+  projectId: "addro-7b1b4",
+  storageBucket: "addro-7b1b4.firebasestorage.app",
+  messagingSenderId: "578631006560",
+  appId: "1:578631006560:web:484e4c9643b4494be5c605",
+  measurementId: "G-YZJW7T79KD"
+};
+const $ = id => document.getElementById(id);
+if (Date.now() >= Date.parse('2027-01-02T00:00:00+01:00')) {
+  $('applyBtn').disabled = true;
+  $('applyBtn').textContent = 'Offer closed';
+}
+$('applyBtn').onclick = () => $('applyDialog').showModal();
+$('closeBtn').onclick = () => $('applyDialog').close();
+
+$('applyForm').onsubmit = async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  $('submitBtn').disabled = true;
+  $('submitBtn').textContent = 'Sending…';
+  $('formError').classList.add('hidden');
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    await firebase.firestore().collection('december').add({
+      ...data,
+      status: 'new',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    e.target.classList.add('hidden');
+    $('done').classList.remove('hidden');
+  } catch (err) {
+    console.error(err);
+    $('formError').textContent = 'Your application wasn’t sent. Check your connection and try again.';
+    $('formError').classList.remove('hidden');
+  } finally {
+    $('submitBtn').disabled = false;
+    $('submitBtn').textContent = 'Send application';
+  }
+};
+</script>
+</body>
+</html>
